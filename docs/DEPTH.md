@@ -15,6 +15,7 @@
 | M5 新场次时效 | 新场次时效 | `/api/talks/frontpage` | `src/civic_talks/lecture_recency/contracts.py` `src/civic_talks/lecture_recency/observations.py` `src/civic_talks/lecture_recency/service.py` | `tests/test_lecture_recency.py` |
 | M6 讲师打散 | 讲师打散 | `/api/talks/frontpage` | `src/civic_talks/speaker_rotation/contracts.py` `src/civic_talks/speaker_rotation/selection.py` `src/civic_talks/speaker_rotation/service.py` | `tests/test_speaker_rotation.py` |
 | M7 首屏席位回执 | 首屏席位回执 | `/api/talks/frontpage` | `src/civic_talks/opening_slate/contracts.py` `src/civic_talks/opening_slate/receipt.py` `src/civic_talks/opening_slate/service.py` | `tests/test_opening_slate.py` |
+| M8 旧回执续签 | 旧回执逐场次续签换发 | `/api/receipts/renew` `/api/talks/frontpage`（续签标记） `python -m civic_talks renew` | `src/civic_talks/receipt_renewal/contracts.py` `src/civic_talks/receipt_renewal/reconcile.py` `src/civic_talks/receipt_renewal/service.py` | `tests/test_receipt_renewal.py` |
 
 ## 边界条件与证据
 
@@ -27,3 +28,7 @@
 | TRAP-42 | 观察数据发生在请求以后 | 未来记录抬高线上值 | 观测和接收时间同时对齐 | `src/civic_talks/lecture_recency/observations.py` | `tests/test_lecture_recency.py::TestOperationalSignals::test_invalid_source_clock_is_excluded` |
 | TRAP-32 | 无效排序数值 | NaN 破坏顺序和 JSON | 在排序前拦截非有限值 | `src/civic_talks/speaker_rotation/selection.py` | `tests/test_speaker_rotation.py::TestLiveSelection::test_irrelevant_numeric_outlier_does_not_propagate` |
 | TRAP-19 | 异常发布中的业务前置条件 | 按正常流程继续下发项目 | 输出领域兜底或对应经核验的备用估算 | `src/civic_talks/opening_slate/receipt.py` | `tests/test_opening_slate.py::TestIssuedResult::test_malformed_input_yields_an_auditable_fallback` |
+| RENEW-1 | 续签引用的旧回执不是本人领取 | 跨读者或不存在的旧回执被续签 | 按 `(request, principal)` 查 `issued`，404 `renewal-receipt-not-found` 且不写续签账 | `src/civic_talks/receipt_renewal/service.py` | `tests/test_receipt_renewal.py::TestReceiptRenewal::test_missing_receipt_owned_by_reader_blocks_renewal_without_effect` |
+| RENEW-2 | 同一续签请求在目录换版后重试 | 普通检索按版本冻结会 409，续签要求只生效一次 | `receipt_renewals` 按 `renewal_id` 返回首次新回执，异内容/异主体 409 | `src/civic_talks/receipt_renewal/service.py` | `tests/test_receipt_renewal.py::TestReceiptRenewal::test_same_renewal_retried_after_catalog_revision_change_effects_once` |
+| RENEW-3 | 单场临开改截止时间，其余指引已发居民 | 整单换发迫使仍可报名者重领；只换一条又会把整张旧单当有效 | 逐场次对账：未漂移场次进 `still_servable`/`carry_forward`，仅漂移且可报场次进 `reissued` 新指引包 | `src/civic_talks/receipt_renewal/reconcile.py` | `tests/test_receipt_renewal.py::TestReceiptRenewal::test_changed_session_is_reissued_while_other_sessions_stay_on_old_order` |
+| RENEW-4 | 报名规则更新或新截止已过 | 写着旧截止时间的条目继续被当作有效 | 重算窗口、规则提前量与容量，逐条给出 `expired`/`unavailable`/`withdrawn` 原因并掩码脏行 | `src/civic_talks/receipt_renewal/reconcile.py` | `tests/test_receipt_renewal.py::TestReceiptRenewal::test_updated_registration_rules_invalidate_old_deadline_entries` `tests/test_receipt_renewal.py::TestReceiptRenewal::test_stale_deadline_entry_is_invalid_once_new_deadline_passed` |

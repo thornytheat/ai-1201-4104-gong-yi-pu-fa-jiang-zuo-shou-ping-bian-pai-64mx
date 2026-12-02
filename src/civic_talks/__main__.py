@@ -45,6 +45,10 @@ def application(parser):
         command = commands.add_parser(name)
         command.add_argument('input')
         command.set_defaults(handle=document)
+    for name in ('renew', 'renewal'):
+        renew_command = commands.add_parser(name, help='续签本人领过的旧首屏回执')
+        renew_command.add_argument('input', help='续签请求 JSON（可直接传旧回执）')
+        renew_command.set_defaults(handle=document)
     listen = commands.add_parser('serve')
     listen.add_argument('--host', default='127.0.0.1')
     listen.add_argument('--port', type=int, default=8080)
@@ -59,6 +63,9 @@ def document(args):
     if args.command == 'request':
         local = CourseSlotReader(args.subject, tuple(args.role) or ('public',))
         return app.search(instructions, local)
+    if args.command in ('renew', 'renewal'):
+        local = CourseSlotReader(args.subject, tuple(args.role) or ('public',))
+        return app.renew_receipt(instructions, local)
     actions = {'publish': app.talk_registry.publish, 'rollback': app.talk_registry.rollback}
     if args.command == 'exposure':
         return app.talk_registry.exposure(instructions)

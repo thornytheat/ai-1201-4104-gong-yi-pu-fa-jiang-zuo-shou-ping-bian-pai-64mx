@@ -1,0 +1,51 @@
+{
+  "base": 1,
+  "operation_id": "deadline-shift-river",
+  "upsert": [
+    {
+      "area": "river",
+      "audience_track": "civic_talks-office",
+      "booking_lead_minutes": 35.0,
+      "booking_state": "open",
+      "course_slot_facets": [
+        "tenant workshop",
+        "accessible",
+        "walk-up"
+      ],
+      "course_slot_group": "central-series",
+      "course_slot_live_from": 1796013600,
+      "course_slot_live_until": 1796121600,
+      "course_slot_publisher": "operations",
+      "course_slot_terms": [
+        "tenant workshop",
+        "renter workshop"
+      ],
+      "created_at": 1796088000,
+      "default_walk_m": 145,
+      "disruption_risk": 0.09,
+      "enrolled": 18,
+      "expected_turnout": 24.0,
+      "held": 3,
+      "id": "river-intro",
+      "lecture_title": "Tenant Workshop · 河畔租住基础课",
+      "location": [
+        125,
+        35
+      ],
+      "participant_groups": [
+        "community",
+        "family"
+      ],
+      "plan_attendance_batch": "readings-1",
+      "plan_attendance_updated_at": 1796099930,
+      "presenter_network": "field-log",
+      "recorded_at": 1796099700,
+      "registration_closes": 1796103600,
+      "registration_opens": 1796096400,
+      "seating_delay_minutes": 9.0,
+      "seats": 30,
+      "starts_at": 1796106300,
+      "translation_capacity": 8.0
+    }
+  ]
+}

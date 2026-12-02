@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS issued (
   request TEXT PRIMARY KEY, principal TEXT NOT NULL, content TEXT NOT NULL,
   evaluated_head INTEGER NOT NULL, statement TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS receipt_renewals (
+  renewal_id TEXT PRIMARY KEY, principal TEXT NOT NULL, old_reference TEXT NOT NULL,
+  payload TEXT NOT NULL, evaluated_head INTEGER NOT NULL, statement TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
 INSERT OR IGNORE INTO releases VALUES (0, NULL, '{}');
 """
 

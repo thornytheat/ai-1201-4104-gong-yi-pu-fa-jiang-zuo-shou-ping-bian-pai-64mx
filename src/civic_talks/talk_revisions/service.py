@@ -104,3 +104,10 @@ class CourseSlotRegister:
             statement = evaluate_talk(load_talk_release(store, talk_version, talk_head), None, parent)
             store.execute('INSERT INTO issued VALUES (?,?,?,?,?)', (attendance_need.talk_token, reader, talk_payload, talk_head, encode(statement)))
         return statement
+
+    def renew_receipt(self, talk_request_body, actor):
+        """旧回执续签：账本与 ``issued`` 同库，委托续签模块做逐场次对账。"""
+        from ..receipt_renewal.service import renew_receipt as perform_receipt_renewal
+        return perform_receipt_renewal(self, talk_request_body, actor)
+
+    renew = renew_receipt

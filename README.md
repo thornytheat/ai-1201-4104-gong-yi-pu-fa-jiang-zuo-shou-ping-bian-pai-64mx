@@ -29,6 +29,19 @@ curl -sf http://127.0.0.1:18203/api/talks/frontpage \
 
 `seed`、`request`、`publish`、`rollback`、`health`、`routes`、`serve` 可通过 `python3 -m civic_talks --help` 查看。`--db` 指定持久化位置，默认 `var/catalog.sqlite`。Compose 数据存放在命名卷中，重建服务容器后仍有效。支持具备 pytest 的环境直接执行 `pytest -q`。
 
+## 旧回执续签
+
+排班员从检索入口拿到首屏回执后，若目录换版或某场课临开前改了截止时间，用旧回执发起续签，拿新回执交接报名：
+
+```sh
+PYTHONPATH=src python3 -m civic_talks seed --sample sample_data/field_catalog.json
+PYTHONPATH=src python3 -m civic_talks --subject scheduler request sample_data/frontpage_renewal_base.json
+PYTHONPATH=src python3 -m civic_talks publish sample_data/deadline_change.json
+PYTHONPATH=src python3 -m civic_talks --subject scheduler renew sample_data/renewal.json
+```
+
+`sample_data/deadline_change.json` 只把 `river-intro` 的 `registration_closes` 从 `1796105400` 改到 `1796103600`；续签结果中 `still_servable` 只含未改期且指引已发居民的 `lease-new`，`reissued`/`booking_by_presenter` 只含 `river-intro` 的新截止时间。同一续签文档重复执行返回同一份新回执（`renewal_id` 幂等，目录换版也只生效一次）；引用非本人领取或不存在的旧回执时返回 404 `renewal-receipt-not-found`，续签不生效。HTTP 对应 `POST /api/receipts/renew`（也可直接向 `/api/talks/frontpage` 发送带 `renewal_id` 标记的请求）。约定见 [接口、数据和发布约定](docs/SPEC.md) 的“旧回执续签”。
+
 ## 使用说明
 
 - [接口、数据和发布约定](docs/SPEC.md)
